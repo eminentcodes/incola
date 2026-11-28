@@ -15,6 +15,8 @@ get('network').onclick = async () => {
 };
 function renderEvidence(evidence) {
   get('receipt-empty').hidden = true;
+  get('receipt-block').textContent = `Recorded in block ${evidence.blockHeight}.`;
+  get('receipt-hash').value = evidence.transactionHash; get('chain-receipt').hidden = false;
   get('state').textContent = 'Confirmed. The resident met the area requirement for this invitation when the service checked it.';
   const text = JSON.stringify({ request, evidence }, null, 2); get('record').textContent = text; get('receipt-details').hidden = false;
   get('export').href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); get('export').download = `midnight-${evidence.transactionHash}.json`;
@@ -42,6 +44,8 @@ get('verify').onclick = async () => {
 };
 try {
   const status = await api('/api/status'); get('status').textContent = status.ready ? 'Ready. Choose the service and area to make a link.' : "You can't make invitations yet. Ask the person who runs this service to finish setup.";
+  get('chain-state').textContent = status.ready ? `Contract verified at Preview block ${status.height}. This isn't a resident's receipt.` : 'No contract verified by this desk. It cannot accept residency proofs yet.';
+  if (status.ready) { get('chain-address').textContent = `Contract address: ${status.address}`; get('chain-address').hidden = false; }
   if (!status.ready) {
     for (const blocker of status.blockers) { const item = document.createElement('li'); item.textContent = blocker; get('desk-blockers').append(item); }
     get('desk-setup').hidden = false;
@@ -56,6 +60,7 @@ try {
   }
 } catch (error) {
   if (get('desk-state').textContent === 'Checking setup') {
+    get('chain-state').textContent = 'Could not check Midnight. No deployment has been verified by this page.';
     get('desk-state').textContent = 'Not ready'; get('status').textContent = error.message;
   } else get('state').textContent = error.message;
 }

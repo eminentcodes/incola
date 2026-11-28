@@ -184,3 +184,9 @@ Latest landing pass: the walkthrough follows a signed note, the resident's choic
 - Copy decisions: an issuer checks a signature, not someone's GPS location. Signing, submitting and verifying are distinct decisions. The public disclosure table describes contract fields, not observed user activity. We rejected an activity chart and any sample success receipt. The public service-area examples aren't customers.
 - Browser checks on all four local routes at 1360, 390 and 320 px: no horizontal page overflow, correct current role, separate issuer controls, and blocked actions with no trusted Preview deployment. Also checked JavaScript-off navigation, reduced motion, mobile menu and field-guide controls, return navigation with invitation fragments, and rejection of an invalid invitation. These checks did not submit a Midnight transaction.
 
+## 2026-11-28: One typeface and fewer links
+
+- The landing page keeps its guide and task links. The desk, resident and issuer pages no longer list other destinations: the logo leads home, the heading names the task, and the invitation, wallet and receipt actions stay in place.
+- The hero sets the typeface for all four pages: Arial, with a device sans-serif fallback. Removed the unused Instrument Serif files. Edge reported Arial for each page title and Arial Italic for the hero accent at 320, 390 and 1360 px. Text and form controls matched the hero family; there were no font downloads or horizontal page overflow. The mobile menu and invitation handoff passed.
+- [Full-proof CI run 46177995240](https://github.com/eminentcodes/incola/actions/runs/46177995240) generated the keys and checked real proofs on a local ledger using synthetic enrollment. The compiled contract test also passed locally. This is not evidence of an Incola deployment or a residency transaction on the public Preview network; both remain unconfirmed.
+

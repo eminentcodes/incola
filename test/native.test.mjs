@@ -88,11 +88,19 @@ test('running services expose no demo issuer or secret API and reject cross-orig
   const home = await get(desk, '/'); assert.equal(home.status, 200); const landing = await home.text();
   assert.match(landing, /id="hero-title"/); assert.match(landing, /href="\/app">Open app/); assert.doesNotMatch(landing, /id="policy"/);
   const workspace = await get(desk, '/app'); assert.equal(workspace.status, 200); const deskHtml = await workspace.text();
-  assert.match(deskHtml, /id="policy"/); assert.match(deskHtml, /aria-current="page" aria-label="Ask for proof"/);
-  const residentHtml = await (await get(wallet, '/')).text(); assert.match(residentHtml, /aria-current="page" aria-label="My invitation"/);
+  assert.match(deskHtml, /id="policy"/); assert.match(deskHtml, /<h1>Ask for proof<\/h1>/);
+  const residentHtml = await (await get(wallet, '/')).text(); assert.match(residentHtml, /<h1>My invitation<\/h1>/);
   assert.doesNotMatch(residentHtml, /id="(?:source-pem|operation|enrollment)"/);
   const issuer = await startWallet(0, true); context.after(() => new Promise(resolve => issuer.server.close(resolve)));
-  const issuerHtml = await (await get(issuer, '/')).text(); assert.match(issuerHtml, /aria-current="page" aria-label="Add residents"/); assert.match(issuerHtml, /id="source-pem"/);
+  const issuerHtml = await (await get(issuer, '/')).text(); assert.match(issuerHtml, /<h1>Add residents<\/h1>/); assert.match(issuerHtml, /id="source-pem"/);
+  assert.match(landing, /<nav class="topnav" aria-label="Product guide">/);
+  assert.match(landing, /href="http:\/\/127\.0\.0\.1:4174\/">My invitation/);
+  assert.match(landing, /href="http:\/\/127\.0\.0\.1:4175\/">Add residents/);
+  for (const html of [deskHtml, residentHtml, issuerHtml]) {
+    assert.doesNotMatch(html, /<nav\b|role="navigation"|class="mobile-menu"/);
+    assert.match(html, /href="http:\/\/127\.0\.0\.1:4173\/" aria-label="Incola home"/);
+  }
+  assert.match(deskHtml, /id="chain-state"/); assert.match(deskHtml, /id="chain-receipt" hidden/);
   for (const site of [desk, wallet, issuer]) for (const path of ['/workspace.css', '/motion.js']) assert.equal((await get(site, path)).status, 200);
   for (const path of ['/api/seed', '/api/reset', '/api/credential', '/.safeaddress/issuer.json', '/api/registry']) assert.equal((await get(desk, path)).status, 404);
   const post = (site, path, origin, value) => fetch(site.origin + path, { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(value) });

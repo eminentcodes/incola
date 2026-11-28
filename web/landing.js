@@ -1,3 +1,6 @@
+const menu = document.querySelector('.mobile-menu');
+menu.addEventListener('click', event => { if (event.target.closest('a')) menu.open = false; });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
 const invitation = new URLSearchParams(location.hash.slice(1));
 if (/^[a-f0-9]{64}$/.test(invitation.get('request') ?? '')) {
   const handoff = new URLSearchParams({ request: invitation.get('request') });
@@ -20,12 +23,9 @@ for (const control of controls) control.addEventListener('click', () => {
     term.textContent = field; value.textContent = visibility; row.append(term, value); return row;
   }));
 });
-const menu = document.querySelector('.mobile-menu');
 function markSection() {
   for (const link of document.querySelectorAll('.topnav a,.mobile-menu nav a')) {
     if (link.hash === location.hash) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
   }
 }
 markSection(); window.addEventListener('hashchange', markSection);
-menu.addEventListener('click', event => { if (event.target.closest('a')) menu.open = false; });
-document.addEventListener('keydown', event => { if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });

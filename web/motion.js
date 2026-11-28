@@ -12,8 +12,6 @@ if ('IntersectionObserver' in window) {
 for (const region of document.querySelectorAll('#record,#tx,#perspective')) {
   new MutationObserver(() => { if (!region.hidden) enter(region, 4); }).observe(region, { childList: true });
 }
-const current = document.querySelector('.destinations [aria-current=page]');
-if (current) current.href = location.href;
 const skip = document.querySelector('.skip');
 if (skip && new URLSearchParams(location.hash.slice(1)).has('request')) skip.onclick = event => {
   event.preventDefault(); document.getElementById('main').focus(); document.getElementById('main').scrollIntoView();

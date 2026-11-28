@@ -1,3 +1,4 @@
+<section class="deployment-strip" aria-labelledby="chain-title"><div><p class="caption">Public test network</p><h2 id="chain-title">Is Incola on Midnight?</h2></div><div><p id="chain-state" role="status">Checking for a verified contract on Preview.</p><p id="chain-address" hidden></p><a href="https://github.com/eminentcodes/incola/actions/runs/46177995240" class="text-link" rel="noreferrer" target="_blank">See the local proof test</a></div></section>
 <div class="bench">
   <section class="sheet task-sheet">
     <div class="sheet-line"><span class="caption">Request</span><span class="badge" id="desk-state">Checking setup</span></div>
@@ -13,7 +14,7 @@
     <h2>Your receipt</h2><p id="state" role="status">No receipt yet. It appears here after the resident sends proof and the service checks it.</p>
     <div id="receipt-empty" class="receipt-guide"><h3>What the service checks</h3><dl class="fields"><div><dt>Is the proof for this invitation?</dt><dd>Must match</dd></div><div><dt>Does the membership still count?</dt><dd>Must be current</dd></div></dl></div>
     <div id="lookup" class="reveal" hidden><label for="hash">Confirmation code from the resident</label><span class="field-help" id="hash-help">Use the 64-character code shown after they send their proof.</span><input id="hash" aria-describedby="hash-help" maxlength="64" autocomplete="off" spellcheck="false"><button id="verify" class="button soft">Check the proof</button></div>
-    <details id="receipt-details" class="minor-drawer" hidden><summary>See the full receipt</summary><pre id="record"></pre></details><a id="export" class="text-link" hidden>Download receipt</a>
+    <div id="chain-receipt" hidden><h3>Confirmed on Midnight Preview</h3><p id="receipt-block"></p><label for="receipt-hash">Transaction to look up</label><input id="receipt-hash" readonly><a class="text-link" href="https://preview.midnightexplorer.com/" rel="noreferrer" target="_blank">Look up this code in Midnight Explorer</a></div><details id="receipt-details" class="minor-drawer" hidden><summary>See the full receipt</summary><pre id="record"></pre></details><a id="export" class="text-link" hidden>Download receipt</a>
   </section>
 </div>
 <details class="tool-drawer"><summary>Is Midnight online?</summary><p>This checks the connection only. It doesn't check where anyone lives.</p><div class="actions"><button id="network" class="button soft">Test connection</button><a class="text-link" href="https://preview.midnightexplorer.com/" rel="noreferrer" target="_blank">View Midnight activity</a></div><pre id="head" hidden role="status"></pre></details>
