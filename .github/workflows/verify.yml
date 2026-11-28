@@ -1,0 +1,67 @@
+name: Verify Incola
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      generate_proof:
+        description: Build keys and prove enrollment, residency, and revocation on the local ledger
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check && npm test
+      - name: Get the pinned Linux compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o compact.zip https://github.com/midnightntwrk/compact/releases/download/compactc-v0.36.1/compactc_v0.36.1_x86_64-unknown-linux-musl.zip
+          printf '%s  compact.zip\n' '9d5fedfec9ae775a1e47d5c6f785130b314c1c5c52cd1a4eb9fc56d1fc61d23a' | sha256sum --check --strict
+          unzip -q compact.zip -d compact-toolchain
+          chmod +x compact-toolchain/compactc compact-toolchain/compactc.bin compact-toolchain/zkir-v3
+          echo "COMPACTC=$RUNNER_TEMP/compact-toolchain/compactc" >> "$GITHUB_ENV"
+      - run: npm run verify:compact
+      - name: Generate proving keys and test the full build
+        if: github.event_name == 'workflow_dispatch' && inputs.generate_proof
+        run: npm run compile:compact && npm run test:compact
+      - name: Prove the signed enrollment lifecycle (no network transaction)
+        if: github.event_name == 'workflow_dispatch' && inputs.generate_proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          container=$(docker run -d -p 127.0.0.1:6300:6300 midnightntwrk/proof-server:9.0.2)
+          trap 'docker stop "$container" >/dev/null' EXIT
+          for attempt in {1..60}; do
+            if ! docker inspect -f '{{.State.Running}}' "$container" | grep -qx true; then
+              echo 'The local proof server exited before accepting requests.' >&2
+              exit 1
+            fi
+            if curl -s -o /dev/null --noproxy '*' --max-time 2 http://127.0.0.1:6300/; then
+              npm run prove:local
+              exit 0
+            fi
+            sleep 2
+          done
+          echo 'Timed out waiting for the local proof server.' >&2
+          exit 1
+      - name: Export public contract build after a verified local proof
+        if: github.event_name == 'workflow_dispatch' && inputs.generate_proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: safe-address-compact-0.36.1
+          path: contracts/managed/safe-address/
+          if-no-files-found: error
+          retention-days: 7

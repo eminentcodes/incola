@@ -1,0 +1,10 @@
+<section class="sheet enrollment" id="enrollment">
+  <div class="sheet-line"><span class="caption">Membership list</span><span class="badge">On this device</span></div>
+  <div class="enroll-layout"><div><h2>Add someone to an area</h2><p>Use the approval from the organization that checked the address. Don't upload a bill or a lease here.</p><p id="enrollment-status" class="notice" role="status">Opening the membership list.</p></div>
+    <div><div id="source-setup" hidden><h3>Who checked the address?</h3><p>Ask that organization for its public key file. Call a number you already trust to confirm the file's checking code. Never use a private key.</p>
+      <label for="source-pem">Organization's public key file (.pem)</label><input type="file" id="source-pem" accept=".pem"><label for="source-fingerprint">Checking code (SHA-256 fingerprint)</label><input id="source-fingerprint" maxlength="64" autocomplete="off" spellcheck="false">
+      <div class="field-pair"><div><label for="source-policy">Service code</label><input id="source-policy" maxlength="32"></div><div><label for="source-scope">Area code</label><input id="source-scope" maxlength="32"></div></div><button id="pin-source" class="button ink">Save trusted organization</button></div>
+    <div id="enrollment-tools" hidden><h3>Ask for approval</h3><label for="holder-commitment">Resident's public membership code</label><input id="holder-commitment" maxlength="64" autocomplete="off" spellcheck="false"><label for="enroll-scope">Service area</label><select id="enroll-scope"></select><div class="actions"><button class="button soft" id="open-enrollment">Make approval request</button><a class="text-link" id="download-enrollment" hidden>Download request to send</a></div>
+      <label for="signed-approval">Signed approval file (.json)</label><input type="file" id="signed-approval" accept="application/json,.json"><button class="button ink" id="redeem-enrollment">Check approval and save membership</button><details class="minor-drawer"><summary>See saved memberships</summary><pre id="registry-audit"></pre></details></div></div>
+  </div>
+</section>

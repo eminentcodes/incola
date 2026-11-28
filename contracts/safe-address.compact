@@ -1,0 +1,77 @@
+pragma language_version 0.28.0;
+
+import CompactStandardLibrary;
+
+export sealed ledger issuerKey: Bytes<32>;
+export sealed ledger policyOne: Bytes<32>;
+export sealed ledger scopeOne: Bytes<32>;
+export sealed ledger policyTwo: Bytes<32>;
+export sealed ledger scopeTwo: Bytes<32>;
+export ledger activeRoot: Bytes<32>;
+export ledger registryVersion: Bytes<32>;
+export ledger receipts: Set<Bytes<32>>;
+export ledger lastReceipt: Bytes<32>;
+
+circuit issuerBinding(secret: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "safeaddr/issuer/v1"), secret]);
+}
+
+circuit versionAfter(previous: Bytes<32>, root: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([pad(32, "safeaddr/version/v1"), previous, root]);
+}
+
+circuit parentOf(left: Bytes<32>, right: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([pad(32, "safeaddr/node/v1"), left, right]);
+}
+
+circuit climb(child: Bytes<32>, sibling: Bytes<32>, siblingOnLeft: Boolean): Bytes<32> {
+  return siblingOnLeft ? parentOf(sibling, child) : parentOf(child, sibling);
+}
+
+constructor(issuerCommitment: Bytes<32>, initialRoot: Bytes<32>, firstPolicy: Bytes<32>, firstScope: Bytes<32>, secondPolicy: Bytes<32>, secondScope: Bytes<32>) {
+  const root = disclose(initialRoot);
+  issuerKey = disclose(issuerCommitment);
+  policyOne = disclose(firstPolicy);
+  scopeOne = disclose(firstScope);
+  policyTwo = disclose(secondPolicy);
+  scopeTwo = disclose(secondScope);
+  assert(policyOne != policyTwo || scopeOne == scopeTwo, "Ambiguous service policy");
+  activeRoot = root;
+  registryVersion = versionAfter(pad(32, ""), root);
+}
+
+export circuit publishRoot(issuerSecret: Bytes<32>, expectedVersion: Bytes<32>, nextRoot: Bytes<32>): [] {
+  assert(issuerBinding(issuerSecret) == issuerKey, "Not the issuer");
+  assert(expectedVersion == registryVersion, "Registry version changed");
+  assert(nextRoot != activeRoot, "Root did not change");
+  const root = disclose(nextRoot);
+  registryVersion = versionAfter(registryVersion, root);
+  activeRoot = root;
+}
+
+export circuit proveResidency(
+  policy: Bytes<32>,
+  challenge: Bytes<32>,
+  scope: Bytes<32>,
+  holderSecret: Bytes<32>,
+  opening: Bytes<32>,
+  siblings: Vector<2, Bytes<32>>,
+  siblingsOnLeft: Vector<2, Boolean>
+): [] {
+  const first = policy == policyOne;
+  const second = policy == policyTwo;
+  assert(first || second, "Unknown service policy");
+  assert((first && scope == scopeOne) || (second && scope == scopeTwo), "Scope does not satisfy policy");
+
+  const holder = persistentHash<Vector<2, Bytes<32>>>([pad(32, "safeaddr/holder/v1"), holderSecret]);
+  const leaf = persistentCommit<Vector<3, Bytes<32>>>([pad(32, "safeaddr/leaf/v1"), scope, holder], opening);
+  const branch = climb(leaf, siblings[0], siblingsOnLeft[0]);
+  assert(climb(branch, siblings[1], siblingsOnLeft[1]) == activeRoot, "Credential is not active");
+
+  const receipt = disclose(persistentHash<Vector<4, Bytes<32>>>([
+    pad(32, "safeaddr/receipt/v1"), challenge, policy, registryVersion
+  ]));
+  assert(!receipts.member(receipt), "Request already proved");
+  receipts.insert(receipt);
+  lastReceipt = receipt;
+}

@@ -1,0 +1,16 @@
+node_modules/
+contracts/managed/
+.env
+.env.*
+coverage/
+.safeaddress/
+evidence/
+*.pem
+*.key
+*.p12
+*.pfx
+holder.json
+issuer.json
+credential.json
+residency-request.json
+.screenshots/
