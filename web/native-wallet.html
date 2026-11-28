@@ -1,11 +1,11 @@
 <div class="bench">
   <section class="sheet task-sheet"><div class="sheet-line"><span class="caption">Before you sign</span></div>
-    <h2><!--review-title--></h2><p id="claim" role="status"><!--claim--></p><details id="invitation-details" class="minor-drawer" hidden><summary>See invitation details</summary><dl id="details" class="fields invitation-fields"></dl></details><!--operation-->
+    <h2 id="review-title" tabindex="-1"><!--review-title--></h2><p id="claim" role="status"><!--claim--></p><details id="invitation-details" class="minor-drawer" hidden><summary>See invitation details</summary><dl id="details" class="fields invitation-fields"></dl></details><!--operation-->
     <p id="not-ready" class="notice" hidden>This device isn't ready to send yet. Ask the person who set up Incola for help.</p><details id="setup-drawer" class="tool-drawer compact" hidden><summary>Setup details for staff</summary><ul id="setup"></ul></details>
     <div class="actions"><button disabled id="prepare" class="button ink">Review in Lace wallet</button><button hidden id="decline" class="button soft">Cancel</button></div>
   </section>
   <section class="sheet docket"><div class="sheet-line"><span class="caption">What happens next</span><span class="paper-icon" aria-hidden="true"></span></div>
-    <h2>Has anything been sent?</h2><p id="progress" role="status">No. First review and sign in Lace, your wallet app. Come back here to send it, or cancel.</p>
+    <h2 id="send-title" tabindex="-1">Has anything been sent?</h2><p id="progress" role="status">No. First review and sign in Lace, your wallet app. Come back here to send it, or cancel.</p>
     <details id="send-details" class="minor-drawer" hidden><summary>See confirmation code and details</summary><pre id="tx"></pre></details><button id="submit" hidden class="button ink">Send to Midnight</button><div class="reveal"><a class="text-link" id="return" href="http://127.0.0.1:4173/app" rel="noreferrer">Go to Ask for proof</a></div>
   </section>
 </div>

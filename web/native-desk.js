@@ -15,6 +15,7 @@ get('network').onclick = async () => {
 };
 function renderEvidence(evidence) {
   get('receipt-empty').hidden = true;
+  document.querySelector('[data-workspace-link="resident"]').hash = '';
   get('receipt-block').textContent = `Recorded in block ${evidence.blockHeight}.`;
   get('receipt-hash').value = evidence.transactionHash; get('chain-receipt').hidden = false;
   get('state').textContent = 'Confirmed. The resident met the area requirement for this invitation when the service checked it.';
@@ -56,7 +57,10 @@ try {
     const data = await api(`/api/requests/${id}`); renderRequest(data.request);
     if (data.evidence) renderEvidence(data.evidence);
     else if (data.expired) { get('state').textContent = 'Expired. Create a new request.'; get('invitation').hidden = true; get('lookup').hidden = true; }
-    else if (params.get('tx')) { get('hash').value = params.get('tx'); get('verify').click(); }
+    else {
+      document.querySelector('[data-workspace-link="resident"]').href = get('pass').href;
+      if (params.get('tx')) { get('hash').value = params.get('tx'); get('verify').click(); }
+    }
   }
 } catch (error) {
   if (get('desk-state').textContent === 'Checking setup') {

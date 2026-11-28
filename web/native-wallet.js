@@ -4,6 +4,10 @@ const challenge = new URLSearchParams(location.hash.slice(1)).get('request');
 let issuerMode, wallet, staged, details, generation = 0;
 function show(value) { get('send-details').hidden = false; get('tx').textContent = JSON.stringify(value, null, 2); }
 function lockOperation(locked) { const operation = get('operation'); if (operation) operation.disabled = locked; }
+function returnToDesk(params) {
+  const link = get('return'); link.hash = new URLSearchParams(params).toString();
+  document.querySelector('[data-workspace-link="desk"]').href = link.href;
+}
 get('decline').onclick = () => { generation++; staged = null; get('send-details').hidden = true; get('submit').hidden = true; get('decline').hidden = true; get('prepare').disabled = false; lockOperation(false); get('progress').textContent = 'Canceled. Nothing was sent to Midnight.'; };
 get('prepare').onclick = async () => {
   const run = ++generation; get('prepare').disabled = true; get('decline').hidden = false; lockOperation(true);
@@ -28,7 +32,7 @@ get('submit').onclick = async () => {
   try {
     if (Date.now() >= item.expires) throw new ScreenError('This request ran out of time before it was sent. Start again.');
     if ((await wallet.getConfiguration()).networkId !== 'preview') throw new ScreenError('Nothing was sent. Switch Lace back to Midnight Preview and start again.');
-    if (!issuerMode) get('return').href = `http://127.0.0.1:4173/app#${new URLSearchParams({ request: challenge, tx: item.hash })}`;
+    if (!issuerMode) returnToDesk({ request: challenge, tx: item.hash });
     await wallet.submitTransaction(item.tx);
     get('progress').textContent = issuerMode ? 'Sent. Wait for Midnight to confirm the change before anyone relies on the new list.' : 'Sent. Use the link below so the service can check your proof. Sending it is not a receipt.';
     if (!issuerMode) get('return').textContent = 'Check my receipt';
@@ -53,7 +57,7 @@ try {
       term.textContent = label; description.textContent = value; row.append(term, description); get('details').append(row);
     }
     get('invitation-details').hidden = false;
-    get('return').href = `http://127.0.0.1:4173/app#${new URLSearchParams({ request: challenge })}`;
+    returnToDesk({ request: challenge });
   }
   get('prepare').disabled = status.blockers.length > 0 || (!issuerMode && !details);
 } catch (error) { get('progress').textContent = error.message; }

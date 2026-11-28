@@ -190,3 +190,9 @@ Latest landing pass: the walkthrough follows a signed note, the resident's choic
 - The hero sets the typeface for all four pages: Arial, with a device sans-serif fallback. Removed the unused Instrument Serif files. Edge reported Arial for each page title and Arial Italic for the hero accent at 320, 390 and 1360 px. Text and form controls matched the hero family; there were no font downloads or horizontal page overflow. The mobile menu and invitation handoff passed.
 - [Full-proof CI run 46177995240](https://github.com/eminentcodes/incola/actions/runs/46177995240) generated the keys and checked real proofs on a local ledger using synthetic enrollment. The compiled contract test also passed locally. This is not evidence of an Incola deployment or a residency transaction on the public Preview network; both remain unconfirmed.
 
+## 2026-11-28: Navigation inside the app
+
+The brand-only header made the route back to the landing page clear but left no direct way to find a receipt or change workspace. Each workspace now has a short row of links to its own tasks and one **Switch workspace** control. Marketing links stay on the landing page. The issuer link never carries an invitation or receipt code.
+
+Checked all three workspaces in Edge at 320, 390 and 1360 px. Each shortcut focused its heading below the sticky bar. Keyboard opening, Escape, changing workspace, and basic links without JavaScript worked. The browser kept the invitation and receipt parameters across section changes, Back and reload. These navigation checks did not sign or send a transaction.
+

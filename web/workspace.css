@@ -1,5 +1,27 @@
 .studio { display:flex; flex-direction:column; min-height:calc(100vh - 14px); background:var(--paper); }
 .workbook { flex:1; }
+.workspace-header { position:sticky; top:0; z-index:8; border-bottom:1px solid #bdc7ba; background:var(--paper); }
+.workspace-bar { display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"brand sections picker"; gap:26px; align-items:center; min-height:72px; }
+.workspace-bar .brand { grid-area:brand; }
+.task-links { grid-area:sections; justify-self:center; display:flex; gap:clamp(8px,2vw,32px); }
+.task-links a { display:grid; place-items:center; min-height:44px; border-bottom:2px solid transparent; padding:0 4px; font-size:15px; color:#364d3f; }
+.task-links a:hover,.task-links a[aria-current=location] { color:var(--forest); border-color:var(--green); }
+.workspace-picker { grid-area:picker; position:relative; justify-self:end; }
+.workspace-picker summary { display:flex; gap:12px; align-items:center; min-height:44px; padding:8px 15px; list-style:none; border:1px solid #a4b4a4; border-radius:24px; color:var(--forest); font-size:14px; font-weight:700; }
+.workspace-picker summary::-webkit-details-marker { display:none; }
+.workspace-picker summary::after { content:''; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); }
+.workspace-picker[open] summary::after { transform:translateY(2px) rotate(225deg); }
+.workspace-picker[open] summary,.workspace-picker summary:hover { background:#e1e9dd; }
+.workspace-picker nav { position:absolute; right:0; top:calc(100% + 5px); z-index:1; width:215px; max-width:85vw; padding:5px; border:1px solid #a8b5a8; border-radius:12px; background:var(--white); box-shadow:0 8px 22px #163b261a; }
+.workspace-picker nav>* { display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:8px 12px; border-radius:7px; font-size:15px; }
+.workspace-picker [aria-current=page] { background:var(--forest); color:var(--white); } .workspace-picker small { font-size:12px; }
+.workspace-picker nav a:hover,.workspace-picker nav a:focus-visible { background:#e3eadf; }
+.studio h2[tabindex] { scroll-margin-top:82px; } .studio h2[tabindex]:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+@media(max-width:700px) {
+  .workspace-bar { grid-template-areas:"brand picker" "sections sections"; grid-template-columns:1fr auto; gap:0 8px; padding-top:8px; }
+  .task-links { justify-self:stretch; gap:0; justify-content:space-between; margin-top:4px; }
+  .task-links a { padding-inline:4px; font-size:14px; } .studio h2[tabindex] { scroll-margin-top:110px; }
+}
 .caption { font-size:12px; line-height:1.4; font-weight:700; color:#47594b; }
 .studio-main { padding-bottom:clamp(32px,5vw,80px); }
 .task-head { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr); align-items:center; gap:clamp(24px,6vw,100px); padding:clamp(30px,4vw,66px) 0; }

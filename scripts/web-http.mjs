@@ -35,6 +35,7 @@ export async function listen(port, peer, route) {
       const path = new URL(request.url, origin).pathname;
       if (request.method === 'GET' && path === '/app.css') return await asset(response, 'app.css', 'text/css');
       if (request.method === 'GET' && path === '/workspace.css') return await asset(response, 'workspace.css', 'text/css');
+      if (request.method === 'GET' && path === '/workspace-nav.js') return await asset(response, 'workspace-nav.js', 'text/javascript');
       if (request.method === 'GET' && path === '/motion.js') return await asset(response, 'motion.js', 'text/javascript');
       if (request.method === 'GET' && path === '/plain-request.js') return await asset(response, 'plain-request.js', 'text/javascript');
       if (request.method === 'GET' && path === '/favicon.svg') return await asset(response, 'favicon.svg', 'image/svg+xml');

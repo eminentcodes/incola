@@ -96,12 +96,25 @@ test('running services expose no demo issuer or secret API and reject cross-orig
   assert.match(landing, /<nav class="topnav" aria-label="Product guide">/);
   assert.match(landing, /href="http:\/\/127\.0\.0\.1:4174\/">My invitation/);
   assert.match(landing, /href="http:\/\/127\.0\.0\.1:4175\/">Add residents/);
-  for (const html of [deskHtml, residentHtml, issuerHtml]) {
-    assert.doesNotMatch(html, /<nav\b|role="navigation"|class="mobile-menu"/);
+  assert.doesNotMatch(landing, /class="workspace-picker"/);
+  for (const [html, role, label, sections] of [
+    [deskHtml, 'desk', 'Service desk', ['invite-title', 'receipt-title', 'chain-title']],
+    [residentHtml, 'resident', 'Resident', ['review-title', 'send-title']],
+    [issuerHtml, 'issuer', 'Membership staff', ['enroll-title', 'review-title', 'send-title']],
+  ]) {
+    assert.doesNotMatch(html, /class="topnav"|class="mobile-menu"/);
+    assert.ok(html.includes(`aria-current="page">${label}<small>Current</small>`));
+    assert.ok(!html.includes(`data-workspace-link="${role}"`));
+    const shortcuts = html.match(/<nav class="task-links"[^>]*>(.*?)<\/nav>/s)[1];
+    assert.deepEqual([...shortcuts.matchAll(/href="#([\w-]+)"/g)].map(match => match[1]), sections);
+    for (const id of sections) assert.ok(html.includes(`id="${id}" tabindex="-1"`));
+    for (const [key, href] of Object.entries({ desk: 'http://127.0.0.1:4173/app', resident: 'http://127.0.0.1:4174/', issuer: 'http://127.0.0.1:4175/' })) {
+      if (key !== role) assert.ok(html.includes(`href="${href}" data-workspace-link="${key}"`));
+    }
     assert.match(html, /href="http:\/\/127\.0\.0\.1:4173\/" aria-label="Incola home"/);
   }
   assert.match(deskHtml, /id="chain-state"/); assert.match(deskHtml, /id="chain-receipt" hidden/);
-  for (const site of [desk, wallet, issuer]) for (const path of ['/workspace.css', '/motion.js']) assert.equal((await get(site, path)).status, 200);
+  for (const site of [desk, wallet, issuer]) for (const path of ['/workspace.css', '/workspace-nav.js', '/motion.js']) assert.equal((await get(site, path)).status, 200);
   for (const path of ['/api/seed', '/api/reset', '/api/credential', '/.safeaddress/issuer.json', '/api/registry']) assert.equal((await get(desk, path)).status, 404);
   const post = (site, path, origin, value) => fetch(site.origin + path, { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(value) });
   assert.equal((await post(desk, '/api/requests', 'https://untrusted.invalid', { policy: 'test' })).status, 403);
